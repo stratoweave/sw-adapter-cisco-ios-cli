@@ -254,7 +254,7 @@ actor CiscoIOSCLIDriver(dev: swdev.DeviceMgr, bundled_schema: swdev.DeviceSchema
             return
         cmd_client = ygdata.expect(c, "CLI client")
 
-        def on_cmd(err: ?Exception, response: ?str):
+        def cmd_finished(err: ?Exception, response: ?str):
             if err is not None:
                 done(None, err)
                 return
@@ -268,7 +268,7 @@ actor CiscoIOSCLIDriver(dev: swdev.DeviceMgr, bundled_schema: swdev.DeviceSchema
             except Exception as exc:
                 done(None, exc)
 
-        cmd_client.cmd(on_cmd, SHOW_VERSION_COMMAND)
+        cmd_client.cmd(cmd_finished, SHOW_VERSION_COMMAND)
 
     def get_config():
         return running_conf
@@ -337,7 +337,7 @@ actor CiscoIOSCLIDriver(dev: swdev.DeviceMgr, bundled_schema: swdev.DeviceSchema
             return
         cmd_client = ygdata.expect(c, "CLI client")
 
-        def on_cmd(err: ?Exception, response: ?str):
+        def cmd_finished(err: ?Exception, response: ?str):
             if spec not in subs:
                 return
             st2 = subs[spec]
@@ -363,7 +363,7 @@ actor CiscoIOSCLIDriver(dev: swdev.DeviceMgr, bundled_schema: swdev.DeviceSchema
                         _owner_publish(owner_id, exc)
             _sub_schedule_next(spec)
 
-        cmd_client.cmd(on_cmd, SHOW_VERSION_COMMAND)
+        cmd_client.cmd(cmd_finished, SHOW_VERSION_COMMAND)
 
     def _add_owner_spec(owner_id: str, spec: ygdata.SubscriptionSpec):
         if spec in subs:
